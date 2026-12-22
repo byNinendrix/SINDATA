@@ -123,6 +123,7 @@ export const ReportCanvas = memo(function ReportCanvas({
     source: ReportFieldDragData;
     pointer: CanvasPoint;
   } | null>(null);
+  const [keyboardSource, setKeyboardSource] = useState<ReportFieldDragData | null>(null);
   const [hoverDropFieldKey, setHoverDropFieldKey] = useState<string | null>(null);
   const [anchorTick, setAnchorTick] = useState(0);
   const [showConnections, setShowConnections] = useState(true);
@@ -135,6 +136,11 @@ export const ReportCanvas = memo(function ReportCanvas({
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const anchorElementsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  useEffect(() => {
+    setKeyboardSource((current) => current && selectedTables.some((table) =>
+      table.id === current.tableId && table.fields.some((field) => field.id === current.fieldId)) ? current : null);
+  }, [selectedTables]);
 
   const selectedFieldSet = useMemo(() => new Set(selectedFieldKeys), [selectedFieldKeys]);
   const tableNameById = useMemo(() => new Map(allTables.map((table) => [table.id, table.name])), [allTables]);
@@ -343,6 +349,15 @@ export const ReportCanvas = memo(function ReportCanvas({
     });
   }
 
+  function moveTableByKeyboard(tableId: string, dx: number, dy: number) {
+    setTablePositions((current) => {
+      const index = selectedTables.findIndex((table) => table.id === tableId);
+      const position = current[tableId] ?? getDefaultPosition(Math.max(0, index));
+      return { ...current, [tableId]: { x: Math.max(0, position.x + dx), y: Math.max(0, position.y + dy) } };
+    });
+    setAnchorTick((current) => current + 1);
+  }
+
   function startConnectionDrag(source: ReportFieldDragData, event: ReactPointerEvent<HTMLButtonElement>) {
     if (draggingTable || panning) {
       return;
@@ -354,6 +369,22 @@ export const ReportCanvas = memo(function ReportCanvas({
       pointer: { x: event.clientX, y: event.clientY }
     });
     setHoverDropFieldKey(null);
+  }
+
+  function keyboardConnection(field: ReportFieldDragData) {
+    if (!keyboardSource) {
+      setKeyboardSource(field);
+      setActionFeedback('Origem selecionada. Escolha um campo de outra tabela para conectar.');
+    } else if (keyboardSource.tableId === field.tableId && keyboardSource.fieldId === field.fieldId) {
+      setKeyboardSource(null);
+      setActionFeedback('Seleção de origem cancelada.');
+    } else if (keyboardSource.tableId === field.tableId) {
+      setActionFeedback('Escolha um campo de outra tabela.');
+    } else {
+      onCreateRelation(keyboardSource, field);
+      setKeyboardSource(null);
+      setActionFeedback('Solicitação de ligação enviada.');
+    }
   }
 
   function startCanvasPan(event: ReactPointerEvent<HTMLDivElement>) {
@@ -541,13 +572,13 @@ export const ReportCanvas = memo(function ReportCanvas({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
-          <button type="button" className="btn-secondary h-8 px-2 text-xs" onClick={() => zoomBy(-0.1)}>
+          <button type="button" aria-label="Reduzir zoom do modelo" className="btn-secondary min-h-10 min-w-10 justify-center px-2 text-xs" onClick={() => zoomBy(-0.1)}>
             <Minus size={14} />
           </button>
           <span className="inline-flex h-8 min-w-[58px] items-center justify-center rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700">
             {zoomLabel}
           </span>
-          <button type="button" className="btn-secondary h-8 px-2 text-xs" onClick={() => zoomBy(0.1)}>
+          <button type="button" aria-label="Aumentar zoom do modelo" className="btn-secondary min-h-10 min-w-10 justify-center px-2 text-xs" onClick={() => zoomBy(0.1)}>
             <Plus size={14} />
           </button>
           <button type="button" className="btn-secondary h-8 gap-1 px-2 text-xs" onClick={fitToScreen}>
@@ -586,7 +617,7 @@ export const ReportCanvas = memo(function ReportCanvas({
       </div>
 
       {actionFeedback ? (
-        <p className="text-xs text-cyan-700">
+        <p role="status" className="text-xs text-cyan-700">
           {actionFeedback}
           {isDraggingNode || isDraggingConnection || isPanningCanvas ? ' Em interacao...' : ''}
         </p>
@@ -679,8 +710,17 @@ export const ReportCanvas = memo(function ReportCanvas({
 
       <div
         ref={viewportRef}
-        className="relative h-[720px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+        className="relative h-[min(70vh,720px)] min-h-[320px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
         onPointerDown={startCanvasPan}
+        onFocusCapture={(event) => {
+          const viewport = viewportRef.current;
+          if (!viewport) return;
+          const bounds = viewport.getBoundingClientRect();
+          const target = event.target.getBoundingClientRect();
+          const dx = target.left < bounds.left ? bounds.left - target.left + 12 : target.right > bounds.right ? bounds.right - target.right - 12 : 0;
+          const dy = target.top < bounds.top ? bounds.top - target.top + 12 : target.bottom > bounds.bottom ? bounds.bottom - target.bottom - 12 : 0;
+          if (dx || dy) setCanvasOffset((current) => ({ x: current.x + dx, y: current.y + dy }));
+        }}
       >
         <div
           className="absolute left-0 top-0 z-[3]"
@@ -704,7 +744,10 @@ export const ReportCanvas = memo(function ReportCanvas({
               onToggleField={onToggleField}
               onRemoveTable={onRemoveTable}
               onStartTableDrag={startTableDrag}
+              onMoveTable={moveTableByKeyboard}
               onStartConnectionDrag={startConnectionDrag}
+              onKeyboardConnection={keyboardConnection}
+              keyboardSourceFieldKey={keyboardSource ? fieldKey(keyboardSource.tableId, keyboardSource.fieldId) : null}
               onRegisterFieldAnchor={registerFieldAnchor}
               onFieldsScroll={() => setAnchorTick((current) => current + 1)}
             />

@@ -11,6 +11,8 @@ import { configuracoesRoutes } from './modules/configuracoes/configuracoes.route
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes';
 import { relatoriosRoutes } from './modules/relatorios/relatorios.routes';
 import { reportsRoutes } from './modules/reports/reports.routes';
+import { pessoasRoutes } from './modules/pessoas/pessoas.routes';
+import { emissaoCarteirinhaRoutes } from './modules/pessoas/emissao-carteirinha';
 import { successResponse } from './shared/utils/response';
 
 export async function buildApp() {
@@ -46,6 +48,8 @@ export async function buildApp() {
   await app.register(configuracoesRoutes, { prefix: '/api/configuracoes' });
   await app.register(relatoriosRoutes, { prefix: '/api/relatorios' });
   await app.register(reportsRoutes, { prefix: '/api/reports' });
+  await app.register(pessoasRoutes, { prefix: '/api/pessoas' });
+  await app.register(emissaoCarteirinhaRoutes, { prefix: '/api/pessoas' });
 
   const frontendDist = path.resolve(process.cwd(), '../frontend/dist');
   const hasFrontendBuild = fs.existsSync(frontendDist);

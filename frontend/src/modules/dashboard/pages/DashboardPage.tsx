@@ -1,6 +1,8 @@
 ﻿import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react';
 import api from '../../../services/api';
+import { formatCpf, normalizeCpfSearch } from '../../../utils/formatters';
+import { useFocusTrap } from '../../../hooks/useFocusTrap';
 import { ConsignacoesSection } from '../components/ConsignacoesSection';
 import { MetricDescriptionSkeleton, MetricValueSkeleton, PanelSkeleton, TableRowsSkeleton } from '../components/DashboardSkeleton';
 
@@ -563,6 +565,8 @@ export function DashboardPage() {
   const [filiacaoSituacaoDesfiliadosRegiaoInconsistenciaAberta, setFiliacaoSituacaoDesfiliadosRegiaoInconsistenciaAberta] =
     useState('');
   const [selectedCard, setSelectedCard] = useState<DashboardCard | null>(null);
+  const detailsDialogRef = useFocusTrap<HTMLDivElement>(Boolean(selectedCard), () => setSelectedCard(null));
+  const distributionDialogRef = useFocusTrap<HTMLDivElement>(Boolean(filiacaoSituacaoRegiaoEsferaModal), () => setFiliacaoSituacaoRegiaoEsferaModal(null));
   const [searchInput, setSearchInput] = useState('');
   const [searchDebounced, setSearchDebounced] = useState('');
   const [detailsPage, setDetailsPage] = useState(1);
@@ -859,7 +863,7 @@ export function DashboardPage() {
         const response = await api.get<{ data: DashboardDetalhesResponse }>('/dashboard/detalhes', {
           params: {
             cardKey: activeCard.key,
-            search: searchDebounced,
+            search: normalizeCpfSearch(searchDebounced),
             page: detailsPage,
             pageSize: 50
           }
@@ -890,24 +894,6 @@ export function DashboardPage() {
       isMounted = false;
     };
   }, [selectedCard, searchDebounced, detailsPage]);
-
-  useEffect(() => {
-    if (!selectedCard && !filiacaoSituacaoRegiaoEsferaModal) {
-      return;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedCard(null);
-        setFiliacaoSituacaoRegiaoEsferaModal(null);
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [selectedCard, filiacaoSituacaoRegiaoEsferaModal]);
 
   const cards = useMemo<DashboardCard[]>(
     () => [
@@ -1363,7 +1349,7 @@ export function DashboardPage() {
             <div id="distribuicao-sexo-conteudo" className="space-y-3">
               {sexoDistribuicaoError ? <div className="alert-error">{sexoDistribuicaoError}</div> : null}
 
-              <div className="overflow-auto rounded-xl border border-slate-200">
+              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -1504,7 +1490,7 @@ export function DashboardPage() {
                 <div className="alert-error">{filiacaoSituacaoDistribuicaoError}</div>
               ) : null}
 
-              <div className="overflow-auto rounded-xl border border-slate-200">
+              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -1671,7 +1657,7 @@ export function DashboardPage() {
                                             ) : filiacaoSituacaoRegiaoInconsistenciasLoading ? (
                                               <PanelSkeleton rows={3} />
                                             ) : (
-                                              <div className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white">
+                                              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                                                 <table className="min-w-full divide-y divide-amber-100">
                                                   <thead className="bg-amber-50">
                                                     <tr>
@@ -1689,7 +1675,7 @@ export function DashboardPage() {
                                                   <tbody className="divide-y divide-amber-100">
                                                     {inconsistenciasDaSituacao.map((inc, idx) => (
                                                       <tr key={`${inc.situacaoCodigo}-${inc.cpf}-${idx}`} className="hover:bg-amber-50/60">
-                                                        <td className="px-3 py-2 text-sm text-slate-700">{inc.cpf || '-'}</td>
+                                                        <td className="px-3 py-2 text-sm text-slate-700">{formatCpf(inc.cpf || '-')}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.nome || 'Sem nome'}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.motivo || 'Não informado'}</td>
                                                       </tr>
@@ -1775,7 +1761,7 @@ export function DashboardPage() {
                                             ) : filiacaoSituacaoSexoInconsistenciasLoading ? (
                                               <PanelSkeleton rows={3} />
                                             ) : (
-                                              <div className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white">
+                                              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                                                 <table className="min-w-full divide-y divide-amber-100">
                                                   <thead className="bg-amber-50">
                                                     <tr>
@@ -1796,7 +1782,7 @@ export function DashboardPage() {
                                                         key={`${inc.situacaoCodigo}-${inc.cpf}-${idx}`}
                                                         className="hover:bg-amber-50/60"
                                                       >
-                                                        <td className="px-3 py-2 text-sm text-slate-700">{inc.cpf || '-'}</td>
+                                                        <td className="px-3 py-2 text-sm text-slate-700">{formatCpf(inc.cpf || '-')}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.nome || 'Sem nome'}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.motivo || 'Não informado'}</td>
                                                       </tr>
@@ -1850,7 +1836,7 @@ export function DashboardPage() {
                 <div className="alert-error">{filiacaoSituacaoDesfiliadosError}</div>
               ) : null}
 
-              <div className="overflow-auto rounded-xl border border-slate-200">
+              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -2024,7 +2010,7 @@ export function DashboardPage() {
                                             ) : filiacaoSituacaoDesfiliadosRegiaoInconsistenciasLoading ? (
                                               <PanelSkeleton rows={3} />
                                             ) : (
-                                              <div className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white">
+                                              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                                                 <table className="min-w-full divide-y divide-amber-100">
                                                   <thead className="bg-amber-50">
                                                     <tr>
@@ -2042,7 +2028,7 @@ export function DashboardPage() {
                                                   <tbody className="divide-y divide-amber-100">
                                                     {inconsistenciasDaSituacao.map((inc, idx) => (
                                                       <tr key={`${inc.situacaoCodigo}-${inc.cpf}-${idx}`} className="hover:bg-amber-50/60">
-                                                        <td className="px-3 py-2 text-sm text-slate-700">{inc.cpf || '-'}</td>
+                                                        <td className="px-3 py-2 text-sm text-slate-700">{formatCpf(inc.cpf || '-')}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.nome || 'Sem nome'}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.motivo || 'Não informado'}</td>
                                                       </tr>
@@ -2128,7 +2114,7 @@ export function DashboardPage() {
                                             ) : filiacaoSituacaoDesfiliadosSexoInconsistenciasLoading ? (
                                               <PanelSkeleton rows={3} />
                                             ) : (
-                                              <div className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white">
+                                              <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-64 overflow-auto rounded-lg border border-amber-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                                                 <table className="min-w-full divide-y divide-amber-100">
                                                   <thead className="bg-amber-50">
                                                     <tr>
@@ -2149,7 +2135,7 @@ export function DashboardPage() {
                                                         key={`${inc.situacaoCodigo}-${inc.cpf}-${idx}`}
                                                         className="hover:bg-amber-50/60"
                                                       >
-                                                        <td className="px-3 py-2 text-sm text-slate-700">{inc.cpf || '-'}</td>
+                                                        <td className="px-3 py-2 text-sm text-slate-700">{formatCpf(inc.cpf || '-')}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.nome || 'Sem nome'}</td>
                                                         <td className="px-3 py-2 text-sm text-slate-700">{inc.motivo || 'Não informado'}</td>
                                                       </tr>
@@ -2186,12 +2172,13 @@ export function DashboardPage() {
           onClick={() => setFiliacaoSituacaoRegiaoEsferaModal(null)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+            ref={distributionDialogRef} role="dialog" aria-modal="true" aria-labelledby="distribution-dialog-title" tabIndex={-1}
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">Distribuicao Estado x Municipio</h3>
+                <h3 id="distribution-dialog-title" className="text-lg font-semibold text-slate-900">Distribuicao Estado x Municipio</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   Situacao: {filiacaoSituacaoRegiaoEsferaModal.situacaoDescricao} | Regiao:{' '}
                   {filiacaoSituacaoRegiaoEsferaModal.regiaoDescricao}
@@ -2305,12 +2292,13 @@ export function DashboardPage() {
       {selectedCard ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/45 p-4" onClick={() => setSelectedCard(null)}>
           <div
-            className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+            ref={detailsDialogRef} role="dialog" aria-modal="true" aria-labelledby="details-dialog-title" tabIndex={-1}
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">{selectedCard.title}</h3>
+                <h3 id="details-dialog-title" className="text-lg font-semibold text-slate-900">{selectedCard.title}</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   Lista em ordem alfabética, com filtro por CPF ou Nome contendo.
                 </p>
@@ -2334,6 +2322,7 @@ export function DashboardPage() {
                   placeholder="Filtrar por CPF ou Nome (contendo)"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
+                  onBlur={() => setSearchInput(formatCpf(searchInput))}
                 />
               </div>
               <p className="text-xs text-slate-500">
@@ -2343,7 +2332,7 @@ export function DashboardPage() {
 
             {detailsError ? <div className="alert-error mt-4">{detailsError}</div> : null}
 
-            <div className="mt-4 max-h-[55vh] overflow-auto rounded-xl border border-slate-200">
+            <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="mt-4 max-h-[55vh] overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
               <table className="min-w-full divide-y divide-slate-200">
                 <thead className="bg-slate-50">
                   <tr>
@@ -2367,7 +2356,7 @@ export function DashboardPage() {
                   ) : (
                     detalhes.items.map((item, index) => (
                       <tr key={`${item.cpf}-${item.nome}-${index}`} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 text-sm text-slate-700">{item.cpf}</td>
+                        <td className="px-4 py-3 text-sm text-slate-700">{formatCpf(item.cpf)}</td>
                         <td className="px-4 py-3 text-sm text-slate-700">{item.nome || 'Sem nome'}</td>
                       </tr>
                     ))

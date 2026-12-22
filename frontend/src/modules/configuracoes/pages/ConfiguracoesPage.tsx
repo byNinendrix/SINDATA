@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
 import { Building2, Save, Search, X } from 'lucide-react';
 import api from '../../../services/api';
+import { useFocusTrap } from '../../../hooks/useFocusTrap';
 
 interface EntePublicoOpcaoItem {
   codigoEmpresa: string;
@@ -23,6 +24,7 @@ export function ConfiguracoesPage() {
   const [savingKey, setSavingKey] = useState('');
   const [savingBatch, setSavingBatch] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const modalRef = useFocusTrap<HTMLDivElement>(isModalOpen, () => setIsModalOpen(false));
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [empresaFiltro, setEmpresaFiltro] = useState('');
@@ -276,7 +278,7 @@ export function ConfiguracoesPage() {
 
   function renderTabelaMarcados(itemsToRender: EntePublicoOpcaoItem[], emptyMessage: string) {
     return (
-      <div className="overflow-auto rounded-xl border border-slate-200">
+      <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-slate-50">
             <tr>
@@ -363,7 +365,7 @@ export function ConfiguracoesPage() {
 
   function renderTabelaModalSelecao(itemsToRender: EntePublicoOpcaoItem[], emptyMessage: string) {
     return (
-      <div className="max-h-[52vh] overflow-auto rounded-xl border border-slate-200">
+      <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-[52vh] overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-slate-50">
             <tr>
@@ -536,10 +538,10 @@ export function ConfiguracoesPage() {
 
       {isModalOpen && empresaFiltro ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/45 p-4">
-          <div className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="config-modal-title" tabIndex={-1} className="max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
               <div>
-                <h3 className="text-xl font-semibold text-slate-900">Manutenção de Prédios do Ente Público</h3>
+                <h3 id="config-modal-title" className="text-xl font-semibold text-slate-900">Manutenção de Prédios do Ente Público</h3>
                 <p className="mt-1 text-sm text-slate-600">
                   {empresaSelecionada ? `${empresaSelecionada.descricao} (${empresaSelecionada.codigo})` : ''}
                 </p>

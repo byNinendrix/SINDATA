@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { formatCpf } from '../../../utils/formatters';
 import {
   getConsignacoesInconsistencias,
   getConsignacoesPorEntePublico,
@@ -417,7 +418,7 @@ export function ConsignacoesSection() {
               ) : porRegiao.length === 0 ? (
                 <p className="text-sm text-slate-500">Nenhum dado disponível.</p>
               ) : (
-                <div className="max-h-80 overflow-auto rounded-lg border border-slate-200">
+                <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-80 overflow-auto rounded-lg border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
@@ -472,7 +473,7 @@ export function ConsignacoesSection() {
               ) : porPeriodo.length === 0 ? (
                 <p className="text-sm text-slate-500">Nenhum dado disponível.</p>
               ) : (
-                <div className="max-h-80 overflow-auto rounded-lg border border-slate-200">
+                <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-80 overflow-auto rounded-lg border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
@@ -525,7 +526,7 @@ export function ConsignacoesSection() {
               ) : porSituacao.length === 0 ? (
                 <p className="text-sm text-slate-500">Nenhum dado disponível.</p>
               ) : (
-                <div className="max-h-80 overflow-auto rounded-lg border border-slate-200">
+                <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-80 overflow-auto rounded-lg border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
@@ -576,7 +577,7 @@ export function ConsignacoesSection() {
               ) : porEntePublico.length === 0 ? (
                 <p className="text-sm text-slate-500">Nenhum dado disponível.</p>
               ) : (
-                <div className="max-h-80 overflow-auto rounded-lg border border-slate-200">
+                <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-80 overflow-auto rounded-lg border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
@@ -627,7 +628,7 @@ export function ConsignacoesSection() {
               ) : inconsistencias.items.length === 0 ? (
                 <p className="text-sm text-slate-500">Nenhuma inconsistência encontrada.</p>
               ) : (
-                <div className="max-h-80 overflow-auto rounded-lg border border-amber-200 bg-white">
+                <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="max-h-80 overflow-auto rounded-lg border border-amber-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
                   <table className="min-w-full divide-y divide-amber-100">
                     <thead className="bg-amber-50">
                       <tr>
@@ -640,7 +641,7 @@ export function ConsignacoesSection() {
                     <tbody className="divide-y divide-amber-100">
                       {inconsistencias.items.map((item) => (
                         <tr key={item.sequencial} className="hover:bg-amber-50/60">
-                          <td className="px-3 py-2 text-sm text-slate-700">{item.cpf || '-'}</td>
+                          <td className="px-3 py-2 text-sm text-slate-700">{formatCpf(item.cpf || '-')}</td>
                           <td className="px-3 py-2 text-sm text-slate-700">{item.nome || '-'}</td>
                           <td className="px-3 py-2 text-sm text-slate-700">{item.enteDescricao || '-'}</td>
                           <td className="px-3 py-2 text-sm text-slate-700">{item.motivo || '-'}</td>

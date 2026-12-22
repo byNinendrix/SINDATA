@@ -79,7 +79,8 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="flex min-h-screen">
+      <Topbar onToggleMobileSidebar={() => setIsMobileSidebarOpen((value) => !value)} isMobileSidebarOpen={isMobileSidebarOpen} />
+      <div className="flex min-h-[calc(100vh-4rem)]">
         <Sidebar
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed((value) => !value)}
@@ -88,7 +89,6 @@ export function AppLayout() {
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <Topbar onToggleMobileSidebar={() => setIsMobileSidebarOpen((value) => !value)} />
           <AppTabsBar
             tabs={openTabs}
             activePath={activePath}

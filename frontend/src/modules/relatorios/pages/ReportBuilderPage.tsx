@@ -2,6 +2,7 @@ import { FolderOpen, PlusCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AvailableTablesPanel } from '../components/AvailableTablesPanel';
+import { AccessibleReportBuilder } from '../components/AccessibleReportBuilder';
 import { ReportBuilderActions } from '../components/ReportBuilderActions';
 import { ReportCanvas } from '../components/ReportCanvas';
 import { ReportFiltersPanel } from '../components/ReportFiltersPanel';
@@ -463,13 +464,15 @@ export function ReportBuilderPage() {
       return false;
     }
 
-    let created = false;
+    if (hasDuplicatedRelation(manualRelations, sourceTableId, sourceFieldId, targetTableId, targetFieldId)) {
+      setFeedback({ type: 'info', message: 'Essa ligacao ja foi adicionada.' });
+      return false;
+    }
     setManualRelations((current) => {
       const duplicated = hasDuplicatedRelation(current, sourceTableId, sourceFieldId, targetTableId, targetFieldId);
       if (duplicated) {
         return current;
       }
-      created = true;
       return [
         ...current,
         {
@@ -482,14 +485,6 @@ export function ReportBuilderPage() {
         }
       ];
     });
-
-    if (!created) {
-      setFeedback({
-        type: 'info',
-        message: 'Essa ligacao ja foi adicionada.'
-      });
-      return false;
-    }
 
     const relationMapped = metadataRelations.some((relation) => {
       const sameDirection =
@@ -858,6 +853,8 @@ export function ReportBuilderPage() {
         </div>
       </div>
 
+      <AccessibleReportBuilder tables={selectedTables} selectedFields={selectedFieldKeys} onToggleField={toggleField} onCreateRelation={handleCreateRelationFromCanvas} />
+
       {selectedTableIds.length > 1 && manualRelations.length === 0 ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Voce selecionou mais de uma tabela. Crie uma ligacao entre elas para melhorar a consistencia do relatorio.
@@ -913,6 +910,7 @@ export function ReportBuilderPage() {
 
       {feedback ? (
         <div
+          role="status" aria-live="polite"
           className={
             feedback.type === 'success'
               ? 'alert-success'

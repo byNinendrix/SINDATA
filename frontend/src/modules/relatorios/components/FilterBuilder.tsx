@@ -71,7 +71,7 @@ export function FilterBuilder({
           </select>
         </label>
 
-        <div className="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-1 gap-2 sm:col-span-2 sm:grid-cols-2 lg:col-span-1">
           <label className="form-label">
             Período inicial
             <input

@@ -69,6 +69,7 @@ export const AvailableTablesPanel = memo(function AvailableTablesPanel({
           type="text"
           className="form-input h-10 pl-9"
           placeholder="Buscar tabela"
+          aria-label="Buscar tabela"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -92,6 +93,7 @@ export const AvailableTablesPanel = memo(function AvailableTablesPanel({
                   type="button"
                   className="flex w-full items-center justify-between rounded-md px-1.5 py-1.5 text-left transition hover:bg-slate-50"
                   onClick={() => toggleGroup(group.categoryId)}
+                  aria-expanded={expanded}
                   title={expanded ? 'Recolher categoria' : 'Expandir categoria'}
                 >
                   <span className="text-[12px] font-semibold text-slate-800">

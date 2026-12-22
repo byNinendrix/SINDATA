@@ -17,7 +17,7 @@ export function ReportPreview({ selectedFieldKeys, fieldLabelByKey, rows }: Repo
           Selecione campos para visualizar uma prévia do relatório.
         </p>
       ) : (
-        <div className="overflow-auto rounded-xl border border-slate-200">
+        <div role="region" aria-label="Tabela com rolagem" tabIndex={0} className="overflow-auto rounded-xl border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50">
               <tr>

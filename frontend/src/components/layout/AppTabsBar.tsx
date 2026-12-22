@@ -16,7 +16,7 @@ export function AppTabsBar({ tabs, activePath, onSelect, onClose, onCloseAll }: 
   return (
     <div className="border-b border-slate-200 bg-white">
       <div className="flex items-end justify-between gap-3 px-3 pt-2 sm:px-6">
-        <div className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto">
+        <div role="region" aria-label="Abas abertas com rolagem" tabIndex={0} className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600">
           {tabs.map((tab) => {
             const isActive = tab.path === activePath;
             return (

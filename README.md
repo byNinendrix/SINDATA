@@ -106,3 +106,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop-stable.ps1
 - Conexão SQL Server via variáveis de ambiente.
 - Autenticação atual usa comparação simples de senha para MVP.
 - Há TODO técnico para validar padrão real de criptografia/hash do SGS/Maker antes de produção.
+
+## Documentação atualizada
+
+Consulte [visão do projeto e continuidade](docs/visao-projeto.md) e [execução local e validação](docs/execucao-local.md). Os exemplos históricos de portas acima podem diferir do ambiente atual.

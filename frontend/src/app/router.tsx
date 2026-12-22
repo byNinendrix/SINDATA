@@ -5,8 +5,10 @@ import { useAuth } from '../modules/auth/hooks/useAuth';
 import { DashboardPage } from '../modules/dashboard/pages/DashboardPage';
 import { LoginPage } from '../modules/auth/pages/LoginPage';
 import { ConfiguracoesPage } from '../modules/configuracoes/pages/ConfiguracoesPage';
+import { ModelosCarteirinhaPage } from '../modules/configuracoes/pages/ModelosCarteirinhaPage';
 import { ReportBuilderPage } from '../modules/relatorios/pages/ReportBuilderPage';
 import { SavedReportsPage } from '../modules/relatorios/pages/SavedReportsPage';
+import { PessoasPage } from '../modules/pessoas/PessoasPage';
 
 function ProtectedRoute() {
   const { isAuthenticated } = useAuth();
@@ -54,8 +56,16 @@ export const router = createBrowserRouter([
             element: <DashboardPage />
           },
           {
+            path: '/pessoas',
+            element: <PessoasPage />
+          },
+          {
             path: '/configuracoes',
             element: <ConfiguracoesPage />
+          },
+          {
+            path: '/configuracoes/modelos-carteirinha',
+            element: <ModelosCarteirinhaPage />
           },
           {
             path: '/relatorios/gerador',

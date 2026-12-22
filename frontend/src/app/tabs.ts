@@ -19,8 +19,18 @@ const defaultTab: AppTabDefinition = {
 const definitions: AppTabDefinition[] = [
   defaultTab,
   {
+    path: '/pessoas',
+    label: 'Pessoas e Filiações',
+    matchMode: 'exact'
+  },
+  {
     path: '/configuracoes',
     label: 'Ente Público Estadual',
+    matchMode: 'exact'
+  },
+  {
+    path: '/configuracoes/modelos-carteirinha',
+    label: 'Modelos de Carteirinha',
     matchMode: 'exact'
   },
   {

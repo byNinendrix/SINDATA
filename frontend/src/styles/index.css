@@ -15,6 +15,28 @@ body {
   background: #f8fafc;
 }
 
+.sidebar-brand { position: relative; }
+.sidebar-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% + 2.75rem);
+  background: linear-gradient(110deg, #103d4c, #17657a);
+  clip-path: polygon(0 0, 100% 0, 100% 12%, 0 100%);
+  pointer-events: none;
+}
+.sidebar-brand > * { position: relative; }
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: #a5b4bc transparent; }
+.sidebar-scroll::-webkit-scrollbar { width: 7px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: #a5b4bc; border-radius: 999px; }
+.filiacao-summary { list-style: none; }
+.filiacao-summary::-webkit-details-marker { display: none; }
+
+button:focus-visible, summary:focus-visible, [role='region']:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
 @layer components {
   .page-container {
     @apply w-full p-4 sm:p-6 lg:p-8;

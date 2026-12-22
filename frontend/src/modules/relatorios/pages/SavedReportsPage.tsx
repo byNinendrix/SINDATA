@@ -124,6 +124,7 @@ export function SavedReportsPage() {
               type="text"
               className="form-input h-10 pl-9"
               placeholder="Buscar por nome do relatorio"
+              aria-label="Buscar por nome do relatório"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
