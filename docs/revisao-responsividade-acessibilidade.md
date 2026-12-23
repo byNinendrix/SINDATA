@@ -1,5 +1,17 @@
 # Responsividade e navegação por teclado
 
+## Abas de Pessoas e Filiações — 22/12/2026
+
+Atualização de 23/12/2026: a aba de processos usa a mesma tabela paginada e apresenta avisos textuais com `role=status` quando o CPF diverge ou não pode ser verificado. O teste automatizado verifica a renderização desses avisos. A validação visual, em telas reais, por teclado e leitor de tela não pôde ser realizada porque o acesso ao navegador permaneceu indisponível.
+
+As mensagens agora separam cadastro ausente, CPF não informado e formato não comparável; o estado sem cadastro e sem documentos evita mensagens duplicadas. Testes de renderização cobrem os estados e a mensagem de página vazia, e a navegação permite voltar da página vazia. Navegador, toque e leitor de tela continuaram indisponíveis para verificação interativa.
+
+Na reorganização posterior, foi usado Microsoft Edge automatizado com `playwright-core` em diretório temporário e respostas de API fictícias. Foram exercitados os tamanhos 1440×900, 768×1024 e 375×812: pesquisa e troca de pessoa, zero/um/dois vínculos, estado de filiação, abertura de vínculo, setas entre áreas, processos com aviso, paginação, vazio, 403, fonte indisponível e abertura/fechamento da carteirinha. Foi verificada a ausência de rolagem horizontal da página nesses tamanhos; a navegação de áreas e as tabelas podem rolar internamente. Capturas de computador e celular foram inspecionadas. Não houve emissão, uso de dados reais, teste com leitor de tela ou dispositivo físico; continuam pendentes a validação desses cenários e a conferência com API/autenticação reais em ambiente autorizado.
+
+O diálogo da ficha cadastral foi validado nos mesmos três tamanhos com PDF e respostas fictícios: abertura por teclado, aviso de mascaramento, visualização embutida, alternativa de abrir o PDF e retorno de foco após fechar. As capturas foram inspecionadas em Edge; leitores de tela, impressão física e dispositivos reais seguem pendentes.
+
+As abas de consulta usam `tablist`, `tab` e `tabpanel`, estado selecionado, foco visível e setas/Home/End. Botões se acomodam em múltiplas linhas; tabelas largas possuem região de rolagem horizontal focável e paginação com botões. A lógica de navegação foi exercitada por teste automatizado e o frontend foi compilado. O navegador e as aplicações nativas não estavam disponíveis para esta sessão: inspeção visual em computador, tablet e celular, zoom, toque, navegação interativa por teclado e leitores de tela permanecem pendentes. Essas características de código não comprovam usabilidade em dispositivos reais.
+
 Revisão inicial em 21/12/2026. Escopo: inspeção estática dos componentes e estilos das telas implementadas. O acesso à automação do navegador e às aplicações nativas estava indisponível nesta sessão; **não foi possível testar o resultado visual, redimensionamento, toque, fluxo real de Tab ou leitores de tela**. Nenhuma consulta ou alteração de banco foi necessária. Os itens abaixo são evidências de código ou riscos a verificar, não certificação de acessibilidade.
 
 ## Atualização de implementação — 21/12/2026

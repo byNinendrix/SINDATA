@@ -12,7 +12,9 @@ import { dashboardRoutes } from './modules/dashboard/dashboard.routes';
 import { relatoriosRoutes } from './modules/relatorios/relatorios.routes';
 import { reportsRoutes } from './modules/reports/reports.routes';
 import { pessoasRoutes } from './modules/pessoas/pessoas.routes';
+import { abasPessoasRoutes } from './modules/pessoas/abas-pessoas.routes';
 import { emissaoCarteirinhaRoutes } from './modules/pessoas/emissao-carteirinha';
+import { fichaCadastralRoutes } from './modules/pessoas/ficha-cadastral.routes';
 import { successResponse } from './shared/utils/response';
 
 export async function buildApp() {
@@ -49,7 +51,9 @@ export async function buildApp() {
   await app.register(relatoriosRoutes, { prefix: '/api/relatorios' });
   await app.register(reportsRoutes, { prefix: '/api/reports' });
   await app.register(pessoasRoutes, { prefix: '/api/pessoas' });
+  await app.register(abasPessoasRoutes, { prefix: '/api/pessoas' });
   await app.register(emissaoCarteirinhaRoutes, { prefix: '/api/pessoas' });
+  await app.register(fichaCadastralRoutes, { prefix: '/api/pessoas' });
 
   const frontendDist = path.resolve(process.cwd(), '../frontend/dist');
   const hasFrontendBuild = fs.existsSync(frontendDist);

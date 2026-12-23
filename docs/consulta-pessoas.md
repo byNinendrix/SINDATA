@@ -1,6 +1,10 @@
 # Consulta de pessoas e filiações
 
+O levantamento e a implementação da ficha cadastral estão em [ficha-cadastral-sgs.md](ficha-cadastral-sgs.md). O botão abre a ficha PDF e registra auditoria; a carteirinha existente é outro fluxo.
+
 Implementação e validação: 21/12/2026. Acesse **Pessoas e Filiações** no menu ou `/pessoas`, após autenticação no SINDATA. Pesquise por pelo menos três caracteres de nome ou dígitos de CPF e selecione uma pessoa. A busca apresenta até 50 resultados e indica quando há mais. O detalhe mostra dados cadastrais e todos os vínculos existentes em `FILIADO`, inclusive desfiliados, sem limitar a um vínculo por pessoa. Não há edição.
+
+Atualização da interface: após selecionar uma pessoa, o resumo permanece visível nas áreas de consulta, com foto, nome, CPF, situação, total de vínculos, modelo e acesso à carteirinha. O cadastro principal e cada vínculo ficam em áreas separadas; eventos/atuação e documentos têm subáreas. A pesquisa mantém os resultados recolhidos após a seleção e permite reabri-los para trocar de pessoa. As consultas e suas relações não foram alteradas nessa reorganização. O botão de carteirinha preserva tanto a prévia quanto a emissão oficial existentes; a emissão continua sendo uma operação de gravação sujeita às permissões e regras próprias, ao contrário das consultas.
 
 O indicador em **Dados da pessoa** usa `FILIADO.ASSOCIADO` já retornado para todos os vínculos: qualquer `-1` resulta em **FILIADO**, seguindo a prioridade do painel; um ou mais vínculos todos com `0` resultam em **DESFILIADO**. Sem vínculos, ou sem vínculo ativo e com algum valor nulo ou desconhecido, exibe **SITUAÇÃO NÃO DETERMINADA**, evitando classificar dados incompletos como desfiliação. Esta última condição é mais conservadora que a consulta atual do painel, que aceita qualquer `0` desde que não exista `-1`. Não se infere situação pela data de desfiliação ou pela situação funcional. A regra de consolidação é do SINDATA; a equivalência geral com as regras SGS não foi estabelecida.
 

@@ -1,71 +1,54 @@
-import { useState, type FormEvent } from 'react';
-import { CreditCard, Search } from 'lucide-react';
-import api from '../../services/api';
-import { formatCpf } from '../../utils/formatters';
-import { Filiacoes, type Filiacao } from './Filiacoes';
+import { useEffect, useRef, useState } from 'react';
+import { Filiacoes } from './Filiacoes';
 import { DadosPessoa, type Pessoa } from './DadosPessoa';
 import { FotoPessoa } from './FotoPessoa';
 import { Carteirinha } from './Carteirinha';
+import { AbasPessoa } from './AbasPessoa';
+import { ResumoPessoa } from './ResumoPessoa';
+import { BuscaPessoa } from './BuscaPessoa';
+import { useConsultaPessoas } from './useConsultaPessoas';
+import { FichaCadastralModal } from './FichaCadastralModal';
+import api from '../../services/api';
 
-type PessoaResumo = { cpf: string; nome: string | null };
-type Detalhes = { pessoa: Pessoa; filiacoes: Filiacao[] };
-
-function value(text: string | number | null | undefined) { return text == null || text === '' ? '—' : String(text).trim() || '—'; }
-
-function FotoECarteirinha({ pessoa }: { pessoa: Pessoa }) {
+function CarteirinhaPessoa({ pessoa, filiacoes }: { pessoa: Pessoa; filiacoes: Parameters<typeof ResumoPessoa>[0]['filiacoes'] }) {
   const [aberta, setAberta] = useState(false);
-  return <><FotoPessoa cpf={pessoa.cpf} temFoto={pessoa.temFoto} />
-    <button type="button" className="btn-secondary w-full justify-center gap-2" onClick={() => setAberta(true)}><CreditCard size={17} /> Carteirinha</button>
+  const [fichaAberta, setFichaAberta] = useState(false);
+  const [gerando, setGerando] = useState(false);
+  const [fichaUrl, setFichaUrl] = useState<string | null>(null);
+  const [fichaErro, setFichaErro] = useState('');
+  const [mascarada, setMascarada] = useState(false);
+  const emAndamento = useRef(false);
+  useEffect(() => () => { if (fichaUrl) URL.revokeObjectURL(fichaUrl); }, [fichaUrl]);
+  async function gerarFicha() {
+    if (emAndamento.current) return;
+    emAndamento.current = true; setFichaAberta(true); setGerando(true); setFichaErro(''); setFichaUrl(null);
+    try {
+      const resposta = await api.post<Blob>('/pessoas/ficha-cadastral', { cpf: pessoa.cpf }, { responseType: 'blob' });
+      setFichaUrl(URL.createObjectURL(resposta.data)); setMascarada(resposta.headers['x-ficha-mascarada'] === 'sim');
+    } catch (erro: any) {
+      let mensagem = 'N?o foi poss?vel gerar a ficha cadastral.';
+      try { const corpo = erro.response?.data instanceof Blob ? JSON.parse(await erro.response.data.text()) : erro.response?.data; if (corpo?.message) mensagem = corpo.message; } catch { /* Mant?m a mensagem gen?rica. */ }
+      setFichaErro(mensagem);
+    } finally { emAndamento.current = false; setGerando(false); }
+  }
+  return <>
+    <ResumoPessoa pessoa={pessoa} filiacoes={filiacoes} foto={<FotoPessoa cpf={pessoa.cpf} temFoto={pessoa.temFoto} />} onCarteirinha={() => setAberta(true)} onFicha={() => void gerarFicha()} />
     {aberta && <Carteirinha pessoa={pessoa} onClose={() => setAberta(false)} />}
+    {fichaAberta && <FichaCadastralModal carregando={gerando} url={fichaUrl} erro={fichaErro} mascarada={mascarada} onClose={() => { setFichaAberta(false); setFichaUrl(null); }} />}
   </>;
 }
 
 export function PessoasPage() {
-  const [termo, setTermo] = useState('');
-  const [resultados, setResultados] = useState<PessoaResumo[]>([]);
-  const [buscou, setBuscou] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [detalhes, setDetalhes] = useState<Detalhes | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  async function buscar(event: FormEvent) {
-    event.preventDefault();
-    setError(''); setDetalhes(null); setResultados([]); setBuscou(false); setHasMore(false);
-    if (termo.trim().length < 3) { setError('Informe pelo menos 3 caracteres do nome ou CPF.'); return; }
-    setLoading(true);
-    try {
-      const response = await api.post<{ data: { items: PessoaResumo[]; hasMore: boolean } }>('/pessoas/buscar', { termo });
-      setResultados(response.data.data.items); setHasMore(response.data.data.hasMore); setBuscou(true);
-    } catch (err: any) { setError(err.response?.data?.message || 'Não foi possível buscar pessoas.'); }
-    finally { setLoading(false); }
-  }
-
-  async function selecionar(cpf: string) {
-    setError(''); setDetalhes(null); setLoading(true);
-    try {
-      const response = await api.post<{ data: Detalhes }>('/pessoas/detalhar', { cpf });
-      setDetalhes(response.data.data);
-    } catch (err: any) { setError(err.response?.data?.message || 'Não foi possível carregar a pessoa.'); }
-    finally { setLoading(false); }
-  }
-
-  return <div className="mx-auto max-w-screen-2xl space-y-6">
-    <header><h1 className="text-2xl font-bold text-slate-900">Pessoas e filiações</h1><p className="mt-1 text-sm text-slate-600">Pesquise uma pessoa para consultar seus dados e vínculos.</p></header>
-    <section className="ds-card space-y-4">
-      <form onSubmit={buscar} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1"><label htmlFor="pessoa-busca" className="form-label">Nome ou CPF</label><input id="pessoa-busca" className="form-input" value={termo} onChange={(event) => setTermo(event.target.value)} onBlur={() => setTermo(formatCpf(termo))} maxLength={100} placeholder="Digite o nome ou CPF" /></div>
-        <button className="btn-primary justify-center gap-2" disabled={loading} type="submit"><Search size={17} />{loading ? 'Consultando...' : 'Pesquisar'}</button>
-      </form>
-      {error && <p role="alert" className="alert-error">{error}</p>}
-      {buscou && !resultados.length && <p className="text-sm text-slate-600">Nenhuma pessoa encontrada.</p>}
-      {resultados.length > 0 && <div><p className="mb-2 text-sm text-slate-600">Selecione uma pessoa{hasMore ? ' — exibindo os primeiros 50 resultados; refine a busca.' : '.'}</p><ul className="max-h-64 divide-y divide-slate-100 overflow-auto rounded-xl border border-slate-200">{resultados.map((item) => <li key={item.cpf}><button type="button" disabled={loading} onClick={() => void selecionar(item.cpf)} className="flex w-full flex-wrap justify-between gap-2 px-4 py-3 text-left text-sm hover:bg-cyan-50 disabled:opacity-60"><span className="font-medium text-slate-800">{value(item.nome)}</span><span className="text-slate-500">{formatCpf(item.cpf)}</span></button></li>)}</ul></div>}
-    </section>
-    {detalhes && <>
-      <DadosPessoa pessoa={detalhes.pessoa} filiacoes={detalhes.filiacoes} foto={<FotoECarteirinha key={detalhes.pessoa.cpf} pessoa={detalhes.pessoa} />} />
-      <section className="ds-card"><div className="mb-4"><h2 className="text-lg font-semibold text-slate-900">Vínculos de filiação</h2><p className="mt-1 text-sm text-slate-600">{detalhes.filiacoes.length} vínculo(s) encontrado(s).</p></div>
-        <Filiacoes key={detalhes.pessoa.cpf} items={detalhes.filiacoes} />
-      </section>
-    </>}
+  const consulta = useConsultaPessoas();
+  const { detalhes } = consulta;
+  return <div className="mx-auto max-w-screen-2xl space-y-5 sm:space-y-6">
+    <header><p className="mb-1 text-xs font-bold uppercase tracking-wider text-cyan-800">Consulta de cadastro</p><h1 className="text-2xl font-bold text-slate-900">Pessoas e filiações</h1><p className="mt-1 text-sm text-slate-600">Encontre uma pessoa e explore suas informações e seus vínculos.</p></header>
+    <BuscaPessoa resultados={consulta.resultados} buscou={consulta.buscou} hasMore={consulta.hasMore} selecionado={detalhes?.pessoa.cpf} operacao={consulta.operacao} erro={consulta.erro} onBuscar={termo => void consulta.buscar(termo)} onSelecionar={cpf => void consulta.selecionar(cpf)} />
+    {detalhes && <div key={detalhes.pessoa.cpf} className="space-y-5">
+      <CarteirinhaPessoa pessoa={detalhes.pessoa} filiacoes={detalhes.filiacoes} />
+      <AbasPessoa cpf={detalhes.pessoa.cpf} quantidadeVinculos={detalhes.filiacoes.length}
+        cadastro={<DadosPessoa pessoa={detalhes.pessoa} filiacoes={detalhes.filiacoes} foto={null} mostrarResumo={false} />}
+        filiacoes={<section className="ds-card"><div className="mb-5"><h2 className="text-lg font-semibold text-slate-900">Vínculos de filiação</h2><p className="mt-1 text-sm text-slate-600">{detalhes.filiacoes.length === 1 ? '1 vínculo encontrado' : `${detalhes.filiacoes.length} vínculos encontrados`}. Selecione um vínculo para consultar seus detalhes.</p></div><Filiacoes items={detalhes.filiacoes} /></section>} />
+    </div>}
   </div>;
 }

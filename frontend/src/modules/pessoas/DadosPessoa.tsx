@@ -56,17 +56,17 @@ function Categoria({ title, fields }: { title: string; fields: Array<[string, st
   </details>;
 }
 
-export function DadosPessoa({ pessoa: p, foto, filiacoes }: { pessoa: Pessoa; foto: ReactNode; filiacoes: ReadonlyArray<{ associado: number | null }> }) {
+export function DadosPessoa({ pessoa: p, foto, filiacoes, mostrarResumo = true }: { pessoa: Pessoa; foto: ReactNode; filiacoes: ReadonlyArray<{ associado: number | null }>; mostrarResumo?: boolean }) {
   const situacao = situacaoFiliacao(filiacoes);
   const indicador = situacao === 'filiado'
     ? { texto: 'FILIADO', cor: 'bg-emerald-100 text-emerald-900' }
     : situacao === 'desfiliado'
       ? { texto: 'DESFILIADO', cor: 'bg-red-100 text-red-900' }
       : { texto: 'SITUAÇÃO NÃO DETERMINADA', cor: 'bg-slate-100 text-slate-800' };
-  return <section className="ds-card space-y-6"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><Users size={19} /> Dados da pessoa</h2><span className={`rounded-full px-3 py-1 text-xs font-semibold ${indicador.cor}`}><span className="sr-only">Situação da filiação: </span>{indicador.texto}</span></div>
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-start"><div className="flex w-full min-w-0 flex-col items-start gap-3 sm:w-40 sm:shrink-0">
+  return <section className="ds-card space-y-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><Users size={19} /> Dados da pessoa</h2>{!mostrarResumo && <p className="mt-1 text-sm text-slate-600">Informações do cadastro principal.</p>}</div>{mostrarResumo && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${indicador.cor}`}><span className="sr-only">Situação da filiação: </span>{indicador.texto}</span>}</div>
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-start">{mostrarResumo && <div className="flex w-full min-w-0 flex-col items-start gap-3 sm:w-40 sm:shrink-0">
       {foto}<dl className="w-full min-w-0"><dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Modelo Carteira</dt><dd className="mt-1 break-words text-sm text-slate-900">{descricaoModeloCarteira(p.modeloCarteira)}</dd></dl>
-    </div><div className="min-w-0 flex-1"><Campos title="Identificação" fields={[
+    </div>}<div className="min-w-0 flex-1"><Campos title="Identificação" fields={[
       ['Registro nº', value(p.idPessoa)], ['Nome', value(p.nome)], ['Nome social', value(p.nomeSocial)], ['CPF', formatCpf(p.cpf)],
       ['Nascimento', date(p.dataNascimento)], ['Sexo', codigoDescricao(p.sexo, p.sexoDescricao)]
     ]} /></div></div>

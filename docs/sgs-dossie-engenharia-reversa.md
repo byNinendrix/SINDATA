@@ -1,5 +1,7 @@
 # Dossiê SGS/Maker: pessoas, professores, filiação e acesso
 
+Investigação posterior da ficha cadastral: [ficha-cadastral-sgs.md](ficha-cadastral-sgs.md). Ela identifica o relatório Jasper chamado, seus sub-relatórios e efeitos declarados; os relatórios Maker citados neste dossiê não foram assumidos como equivalentes.
+
 Análise inicial em 21/12/2026, conforme seção 3 de `PLAYBOOK-engenharia-reversa-maker.md` (fora deste repositório), adaptada a SQL Server 2014. Este é um recorte inicial, não uma especificação completa ou uma autorização para implementar escrita. Consulte o [checklist](sgs-checklist-engenharia-reversa.md) para cobertura e pendências.
 
 ## Escopo e método

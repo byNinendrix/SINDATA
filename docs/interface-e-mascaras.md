@@ -2,6 +2,16 @@
 
 Atualizado em 21/12/2026.
 
+Atualização de 22/12/2026: Pessoas e Filiações organiza o detalhe em abas de consulta, com seleção por teclado e tabelas paginadas com rolagem horizontal focável. Os detalhes e limitações das fontes estão em [SGS: abas do Cadastro de Professores](sgs-cadastro-professores-abas.md). A verificação visual responsiva e a navegação interativa real dessas novas abas permanecem pendentes.
+
+Em 23/12/2026, Documentos de processos passou a exibir metadados e avisos textuais de divergência ou impossibilidade de verificar o CPF, mantendo a tabela responsiva da seção. O aviso foi verificado por renderização automatizada; a conferência visual e interativa em diferentes telas permanece pendente.
+
+A mensagem de processos distingue ausência de cadastro pelo identificador, CPF não informado e formato não comparável; falhas são exibidas como erro, e a falta conjunta de cadastro e documentos recebe uma mensagem única. A ausência em uma página posterior não é descrita como ausência de documentos em todas as páginas.
+
+Na reorganização posterior de Pessoas e Filiações, a pessoa selecionada permanece identificada em um resumo com a ação Carteirinha. A navegação agrupa cadastro, filiações, dependentes, eventos e atuação, documentos, financeiro e acessos; os grupos com várias fontes oferecem subáreas. Em telas menores a navegação rola horizontalmente e informa essa possibilidade. O cadastro e os vínculos mantêm seus painéis recolhíveis, sem novos comandos de edição.
+
+O resumo também oferece Ficha cadastral, com PDF em diálogo e link para o leitor do dispositivo. O diálogo informa quando a ficha está mascarada; geração e registro de auditoria ocorrem no backend, conforme [documentação da ficha](ficha-cadastral-sgs.md).
+
 ## Regra permanente de responsividade e teclado
 
 Todas as telas e funcionalidades atuais e futuras devem funcionar bem em computadores, tablets e smartphones. Navegação, formulários, tabelas e botões precisam adaptar-se ao espaço disponível e continuar simples, legíveis e utilizáveis. Toda ação deve ser possível por teclado, com foco visível e sem depender exclusivamente de toque, mouse, hover ou arraste. Este é um requisito para alterações futuras, não uma declaração de que as telas atuais já o cumprem; consulte a [revisão e o plano de validação](revisao-responsividade-acessibilidade.md).
